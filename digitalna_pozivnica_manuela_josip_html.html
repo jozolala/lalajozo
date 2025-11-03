@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="hr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Manuela & Josip — Pozivnica</title>
+  <style>
+    :root{--accent:#c27b6d;--muted:#6b6b6b;--bg:#fbf7f5}
+    *{box-sizing:border-box}
+    body{font-family:Inter,system-ui,Arial,sans-serif;margin:0;background:var(--bg);color:#222}
+    .container{max-width:900px;margin:36px auto;padding:24px;background:white;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,0.07)}
+    header{display:flex;gap:18px;align-items:center}
+    .hero{flex:1}
+    .names{font-size:clamp(26px,5vw,42px);font-weight:700;color:var(--accent);margin:0}
+    .date{color:var(--muted);margin-top:6px}
+    .photo{width:220px;height:220px;border-radius:12px;background:linear-gradient(135deg,#eee,#f8f1ef);display:flex;align-items:center;justify-content:center;overflow:hidden}
+    .photo img{width:100%;height:100%;object-fit:cover}
+    .section{margin-top:22px}
+    .card{padding:18px;border-radius:10px;background:linear-gradient(180deg, #fff, #fffbfa);border:1px solid rgba(0,0,0,0.04)}
+    .meta{display:flex;gap:12px;flex-wrap:wrap}
+    .meta div{font-size:14px;color:var(--muted)}
+    .invite-text{white-space:pre-wrap}
+    form{display:grid;gap:10px;margin-top:12px}
+    input,select,textarea{padding:10px;border-radius:8px;border:1px solid #e6e2e0;font-size:15px}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+    button{background:var(--accent);color:white;border:0;padding:10px 14px;border-radius:8px;cursor:pointer}
+    .btn-ghost{background:transparent;color:var(--accent);border:1px solid rgba(0,0,0,0.06)}
+    footer{margin-top:18px;font-size:13px;color:var(--muted)}
+    .small{font-size:13px;color:var(--muted)}
+    @media (max-width:700px){header{flex-direction:column;align-items:flex-start}.photo{width:100%;height:220px}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="hero">
+        <h1 class="names">Manuela & Josip</h1>
+        <div class="date">04.07.2026.</div>
+        <div class="meta" style="margin-top:10px">
+          <div>🕊 Crkva: Crkva mučeništva sv. Ivana krstitelja</div>
+          <div>🎉 Proslava: Svečana sala Gradens - Osijek</div>
+        </div>
+      </div>
+      <div class="photo" id="photoPlaceholder">
+        <!-- ← OVDJE: Zamijeni ovu sliku sa svojom fotografijom. -->
+        <span class="small">Dodaj sliku para</span>
+      </div>
+    </header>
+
+    <section class="section card">
+      <h2 style="margin:0 0 8px 0">Pozivnica</h2>
+      <div class="invite-text" id="inviteText">
+        <!-- ← OVDJE: Zalijepite tekst pozivnice. Primjer: \n"S velikom radošću vas pozivamo da nam se pridružite na dan našeg vjenčanja..." -->
+        Ovo je privremeni tekst pozivnice. Pošaljite svoj službeni tekst i ja ću ga zalijepiti ovdje.
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="card">
+        <h3 style="margin:0 0 8px 0">Potvrda dolaska (RSVP)</h3>
+        <form id="rsvpForm">
+          <input type="text" id="guestName" placeholder="Ime i prezime*" required>
+          <input type="tel" id="guestPhone" placeholder="Kontakt telefon (opcional)">
+          <input type="email" id="guestEmail" placeholder="Email (opcional)">
+          <label style="font-size:14px;color:var(--muted);">Dolazite li?</label>
+          <select id="coming">
+            <option value="da">Da — dolazim</option>
+            <option value="ne">Ne — ne dolazim</option>
+            <option value="možda">Možda</option>
+          </select>
+          <input type="number" id="guestsCount" placeholder="Broj osoba (uključujući vas)" min="1">
+          <textarea id="note" rows="3" placeholder="Napomene (npr. prehrambene restrikcije)"></textarea>
+          <div class="actions">
+            <button type="submit">Pošalji potvrdu</button>
+            <button type="button" class="btn-ghost" id="downloadCsv">Preuzmi liste (CSV)</button>
+            <button type="button" class="btn-ghost" id="clearStorage">Obriši spremljene potvrde</button>
+          </div>
+        </form>
+        <div id="feedback" class="small" style="margin-top:8px"></div>
+      </div>
+    </section>
+
+    <section class="section small">
+      <div class="card">
+        <strong>Info za goste:</strong>
+        <p style="margin:8px 0 0 0">Crkva: dolazak 30 min prije ceremonije. Adresa i karta mogu se dodati kasnije.</p>
+      </div>
+    </section>
+
+    <footer class="small">Ako želiš, mogu ti pomoći: 1) ubaciti tvoju fotografiju; 2) zalijepiti finalni tekst pozivnice; 3) postaviti stranicu online (GitHub Pages / Netlify) — javi što želiš da napravim.</footer>
+  </div>
+
+  <script>
+    // Jednostavno lokalno spremanje RSVP-ova i izvoz u CSV
+    const STORAGE_KEY = 'manuelajosip_rsvps_v1';
+    function load() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch(e){return []}
+    }
+    function save(arr){ localStorage.setItem(STORAGE_KEY, JSON.stringify(arr)); }
+
+    const form = document.getElementById('rsvpForm');
+    const feedback = document.getElementById('feedback');
+
+    form.addEventListener('submit', e=>{
+      e.preventDefault();
+      const entry = {
+        name: document.getElementById('guestName').value.trim(),
+        phone: document.getElementById('guestPhone').value.trim(),
+        email: document.getElementById('guestEmail').value.trim(),
+        coming: document.getElementById('coming').value,
+        count: document.getElementById('guestsCount').value,
+        note: document.getElementById('note').value.trim(),
+        ts: new Date().toISOString()
+      };
+      if(!entry.name){ feedback.textContent='Unesite ime i prezime.'; return }
+      const arr = load(); arr.push(entry); save(arr);
+      feedback.textContent = 'Hvala! Vaša potvrda je zapisana.';
+      form.reset();
+      setTimeout(()=>feedback.textContent='',3000);
+    });
+
+    document.getElementById('downloadCsv').addEventListener('click', ()=>{
+      const arr = load();
+      if(!arr.length){ feedback.textContent='Nema spremljenih potvrda.'; return }
+      const csv = [Object.keys(arr[0]).join(',')].concat(arr.map(r=>Object.values(r).map(v=>`"${String(v||'').replace(/"/g,'""') }"`).join(','))).join('\n');
+      const blob = new Blob([csv],{type:'text/csv;charset=utf-8;'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'rsvps_manuelajosip.csv'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('clearStorage').addEventListener('click', ()=>{
+      if(confirm('Obrisati sve spremljene potvrde?')){ localStorage.removeItem(STORAGE_KEY); feedback.textContent='Spremljene potvrde obrisane.'; setTimeout(()=>feedback.textContent='',2500); }
+    });
+
+    // Pomoćne funkcije za zamjenu slika/teksta iz konzole ili kasnijeg uređivanja
+    window.__setInviteImage = function(url){
+      const ph = document.getElementById('photoPlaceholder'); ph.innerHTML = '';
+      const img = document.createElement('img'); img.src = url; img.alt = 'Manuela & Josip'; ph.appendChild(img);
+    }
+    window.__setInviteText = function(text){ document.getElementById('inviteText').textContent = text; }
+
+    // Ako želiš odmah ubaciti sample image ili tekst iz URL parametara
+    (function(){
+      const p = new URLSearchParams(location.search);
+      if(p.get('img')) window.__setInviteImage(p.get('img'));
+      if(p.get('text')) window.__setInviteText(decodeURIComponent(p.get('text')));
+    })();
+  </script>
+</body>
+</html>
